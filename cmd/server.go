@@ -16,6 +16,7 @@ import (
 	"github.com/vektah/gqlparser/v2/ast"
 	"github.com/vinicius-lino-figueiredo/pos-go-expert-desafio-3/graph"
 	"github.com/vinicius-lino-figueiredo/pos-go-expert-desafio-3/internal/db"
+	rest "github.com/vinicius-lino-figueiredo/pos-go-expert-desafio-3/internal/handler"
 	"github.com/vinicius-lino-figueiredo/pos-go-expert-desafio-3/internal/pb"
 	"github.com/vinicius-lino-figueiredo/pos-go-expert-desafio-3/internal/service"
 	"google.golang.org/grpc"
@@ -50,10 +51,14 @@ func main() {
 		Cache: lru.New[string](100),
 	})
 
-	http.Handle("/", playground.Handler("GraphQL playground", "/query"))
-	http.Handle("/query", srv)
+	r := rest.NewHandler(q)
 
-	log.Printf("connect to http://localhost:%s/ for GraphQL playground", port)
+	http.Handle("/rest/", http.StripPrefix("/rest", r))
+
+	http.Handle("/graphql", playground.Handler("GraphQL playground", "/graphql/query"))
+	http.Handle("/graphql/query", srv)
+
+	log.Printf("connect to http://localhost:%s/graphql for GraphQL playground", port)
 	go func() {
 		log.Fatal(http.ListenAndServe(":"+port, nil))
 	}()

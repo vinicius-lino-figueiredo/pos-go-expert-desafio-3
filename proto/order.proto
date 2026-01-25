@@ -12,9 +12,7 @@ message Order {
 
 message ListOrderRequest { }
 
-message CreateOrderResponse { }
-
 service OrderService {
   rpc ListOrder(ListOrderRequest) returns (stream Order);
-  rpc CreateOrder(Order) returns (CreateOrderResponse);
+  rpc CreateOrder(Order) returns (Order);
 }

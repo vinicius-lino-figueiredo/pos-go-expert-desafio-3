@@ -28,7 +28,7 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type OrderServiceClient interface {
 	ListOrder(ctx context.Context, in *ListOrderRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[Order], error)
-	CreateOrder(ctx context.Context, in *Order, opts ...grpc.CallOption) (*CreateOrderResponse, error)
+	CreateOrder(ctx context.Context, in *Order, opts ...grpc.CallOption) (*Order, error)
 }
 
 type orderServiceClient struct {
@@ -58,9 +58,9 @@ func (c *orderServiceClient) ListOrder(ctx context.Context, in *ListOrderRequest
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type OrderService_ListOrderClient = grpc.ServerStreamingClient[Order]
 
-func (c *orderServiceClient) CreateOrder(ctx context.Context, in *Order, opts ...grpc.CallOption) (*CreateOrderResponse, error) {
+func (c *orderServiceClient) CreateOrder(ctx context.Context, in *Order, opts ...grpc.CallOption) (*Order, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateOrderResponse)
+	out := new(Order)
 	err := c.cc.Invoke(ctx, OrderService_CreateOrder_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -73,7 +73,7 @@ func (c *orderServiceClient) CreateOrder(ctx context.Context, in *Order, opts ..
 // for forward compatibility.
 type OrderServiceServer interface {
 	ListOrder(*ListOrderRequest, grpc.ServerStreamingServer[Order]) error
-	CreateOrder(context.Context, *Order) (*CreateOrderResponse, error)
+	CreateOrder(context.Context, *Order) (*Order, error)
 	mustEmbedUnimplementedOrderServiceServer()
 }
 
@@ -87,7 +87,7 @@ type UnimplementedOrderServiceServer struct{}
 func (UnimplementedOrderServiceServer) ListOrder(*ListOrderRequest, grpc.ServerStreamingServer[Order]) error {
 	return status.Error(codes.Unimplemented, "method ListOrder not implemented")
 }
-func (UnimplementedOrderServiceServer) CreateOrder(context.Context, *Order) (*CreateOrderResponse, error) {
+func (UnimplementedOrderServiceServer) CreateOrder(context.Context, *Order) (*Order, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateOrder not implemented")
 }
 func (UnimplementedOrderServiceServer) mustEmbedUnimplementedOrderServiceServer() {}

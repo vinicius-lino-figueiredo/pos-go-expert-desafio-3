@@ -9,8 +9,10 @@ import (
 	"context"
 )
 
-const createOrder = `-- name: CreateOrder :exec
-INSERT INTO orders (id, price, tax, final_price) VALUES (?, ?, ?, ?)
+const createOrder = `-- name: CreateOrder :one
+INSERT INTO orders (id, price, tax, final_price)
+VALUES (?, ?, ?, ?)
+RETURNING id, price, tax, final_price
 `
 
 type CreateOrderParams struct {
@@ -20,14 +22,21 @@ type CreateOrderParams struct {
 	FinalPrice float64
 }
 
-func (q *Queries) CreateOrder(ctx context.Context, arg CreateOrderParams) error {
-	_, err := q.db.ExecContext(ctx, createOrder,
+func (q *Queries) CreateOrder(ctx context.Context, arg CreateOrderParams) (Order, error) {
+	row := q.db.QueryRowContext(ctx, createOrder,
 		arg.ID,
 		arg.Price,
 		arg.Tax,
 		arg.FinalPrice,
 	)
-	return err
+	var i Order
+	err := row.Scan(
+		&i.ID,
+		&i.Price,
+		&i.Tax,
+		&i.FinalPrice,
+	)
+	return i, err
 }
 
 const listOrders = `-- name: ListOrders :many

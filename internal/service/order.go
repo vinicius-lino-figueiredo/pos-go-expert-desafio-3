@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"database/sql"
 
 	"github.com/vinicius-lino-figueiredo/pos-go-expert-desafio-3/internal/db"
 	"github.com/vinicius-lino-figueiredo/pos-go-expert-desafio-3/internal/pb"
@@ -12,29 +11,38 @@ import (
 // OrderService TODO
 type OrderService struct {
 	pb.UnimplementedOrderServiceServer
-	db *db.Queries
+	q *db.Queries
 }
 
 // NewOrderService TODO
-func NewOrderService(c *sql.DB) *OrderService {
+func NewOrderService(q *db.Queries) *OrderService {
 	return &OrderService{
-		db: db.New(c),
+		q: q,
 	}
 }
 
 // CreateOrder TODO
-func (s *OrderService) CreateOrder(ctx context.Context, o *pb.Order) (*pb.CreateOrderResponse, error) {
-	return nil, s.db.CreateOrder(ctx, db.CreateOrderParams{
+func (s *OrderService) CreateOrder(ctx context.Context, o *pb.Order) (*pb.Order, error) {
+	order, err := s.q.CreateOrder(ctx, db.CreateOrderParams{
 		ID:         o.Id,
 		Price:      o.Price,
 		Tax:        o.Tax,
 		FinalPrice: o.FinalPrice,
 	})
+	if err != nil {
+		return nil, err
+	}
+	return &pb.Order{
+		Id:         order.ID,
+		Price:      order.Price,
+		Tax:        order.Tax,
+		FinalPrice: o.FinalPrice,
+	}, nil
 }
 
 // ListOrder TODO
 func (s *OrderService) ListOrder(_ *pb.ListOrderRequest, o grpc.ServerStreamingServer[pb.Order]) error {
-	orders, err := s.db.ListOrders(o.Context())
+	orders, err := s.q.ListOrders(o.Context())
 	if err != nil {
 		return err
 	}

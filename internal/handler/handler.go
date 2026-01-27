@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -30,12 +31,15 @@ func (h *Handler) CreateOrder(ctx *gin.Context) {
 	if err := ctx.BindJSON(&input); err != nil {
 		return
 	}
+
+	log.Println("creating order with http", input.ID)
 	order, err := h.q.CreateOrder(ctx, db.CreateOrderParams{
 		ID:         input.ID,
 		Price:      input.Price,
 		Tax:        input.Tax,
 		FinalPrice: input.FinalPrice,
 	})
+	log.Println("created order with http", input.ID)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
@@ -53,11 +57,13 @@ func (h *Handler) CreateOrder(ctx *gin.Context) {
 
 // ListOrders TODO
 func (h *Handler) ListOrders(ctx *gin.Context) {
+	log.Println("listing orders with http")
 	orders, err := h.q.ListOrders(ctx)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
+	log.Println("listed orders with http")
 
 	res := make([]Order, len(orders))
 

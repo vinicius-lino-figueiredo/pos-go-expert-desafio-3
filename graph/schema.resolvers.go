@@ -7,6 +7,7 @@ package graph
 
 import (
 	"context"
+	"log"
 
 	"github.com/vinicius-lino-figueiredo/pos-go-expert-desafio-3/graph/model"
 	"github.com/vinicius-lino-figueiredo/pos-go-expert-desafio-3/internal/db"
@@ -14,12 +15,14 @@ import (
 
 // CreateOrder is the resolver for the createOrder field.
 func (r *mutationResolver) CreateOrder(ctx context.Context, input model.CreateOrderInput) (*model.Order, error) {
+	log.Println("creating order with graphql", input.ID)
 	order, err := r.Q.CreateOrder(ctx, db.CreateOrderParams{
 		ID:         input.ID,
 		Price:      input.Price,
 		Tax:        input.Tax,
 		FinalPrice: input.FinalPrice,
 	})
+	log.Println("created order with graphql", input.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -33,10 +36,12 @@ func (r *mutationResolver) CreateOrder(ctx context.Context, input model.CreateOr
 
 // ListOrders is the resolver for the listOrders field.
 func (r *queryResolver) ListOrders(ctx context.Context) ([]*model.Order, error) {
+	log.Println("listing orders with graphql")
 	orders, err := r.Q.ListOrders(ctx)
 	if err != nil {
 		return nil, err
 	}
+	log.Println("listed orders with graphql")
 	res := make([]*model.Order, len(orders))
 	for n, order := range orders {
 		res[n] = &model.Order{

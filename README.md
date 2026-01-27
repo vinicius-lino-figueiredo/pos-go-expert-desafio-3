@@ -19,3 +19,15 @@ subir, preparando o banco de dados.
 
 Inclua um README.md com os passos a serem executados no desafio e a porta em
 que a aplicação deverá responder em cada serviço.
+
+---
+
+## URL do graphql
+http://localhost:8080/graphql
+
+## URL do rest
+GET  http://localhost:8080/rest/order
+POST http://localhost:8080/rest/order
+
+## host do graphql
+localhost:8000

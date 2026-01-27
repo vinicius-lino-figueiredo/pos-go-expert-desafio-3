@@ -1,0 +1,6 @@
+services:
+  app:
+    build: .
+    image: pos-go-expert-desafio-3
+    container_name: pos-go-expert-desafio-3
+    network_mode: host

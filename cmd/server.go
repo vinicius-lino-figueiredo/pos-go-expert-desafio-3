@@ -25,18 +25,24 @@ import (
 const defaultPort = "8080"
 
 func main() {
+	log.Println("starting")
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = defaultPort
 	}
 
+	log.Println("running http on port", port)
+
+	log.Println("starting sqlite3")
 	conn, err := sql.Open("sqlite3", "./db.sqlite")
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 	defer conn.Close()
 
 	q := db.New(conn)
+
+	log.Println("creating graphql resolver")
 
 	srv := handler.New(graph.NewExecutableSchema(graph.Config{Resolvers: &graph.Resolver{Q: q}}))
 
@@ -51,6 +57,8 @@ func main() {
 		Cache: lru.New[string](100),
 	})
 
+	log.Println("creating http handler")
+
 	r := rest.NewHandler(q)
 
 	http.Handle("/rest/", http.StripPrefix("/rest", r))
@@ -63,6 +71,8 @@ func main() {
 		log.Fatal(http.ListenAndServe(":"+port, nil))
 	}()
 
+	log.Println("creating grpc service")
+
 	s := service.NewOrderService(q)
 
 	grpcServer := grpc.NewServer()
@@ -71,11 +81,11 @@ func main() {
 
 	lis, err := net.Listen("tcp", ":8000")
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 
 	if err := grpcServer.Serve(lis); err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 
 }
